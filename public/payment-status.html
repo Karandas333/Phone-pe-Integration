@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Status | Aura</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <h1>Aura</h1>
+    </header>
+
+    <main>
+        <div class="status-container">
+            <h2 id="status-title">Verifying Payment...</h2>
+            <p id="status-message">Please wait while we confirm your transaction.</p>
+            <div id="loader" class="loader"></div>
+            <a href="/" class="btn" style="display: none;">Return to Store</a>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Aura Luxury Goods. All rights reserved.</p>
+    </footer>
+
+    <script>
+        window.onload = async function() {
+            const params = new URLSearchParams(window.location.search);
+            const orderId = params.get('orderId');
+
+            const titleEl = document.getElementById('status-title');
+            const messageEl = document.getElementById('status-message');
+            const loaderEl = document.getElementById('loader');
+            const returnBtn = document.querySelector('.status-container .btn');
+
+            if (!orderId) {
+                titleEl.textContent = 'Invalid Request';
+                messageEl.textContent = 'No order ID found. Please return to the store.';
+                loaderEl.style.display = 'none';
+                returnBtn.style.display = 'inline-block';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/payment/status/${orderId}`);
+                if (!response.ok) throw new Error('Server status check failed.');
+                
+                const result = await response.json();
+                
+                loaderEl.style.display = 'none';
+                returnBtn.style.display = 'inline-block';
+
+                if (result.success && result.data) {
+                    const paymentState = result.data.state;
+                    const transactionId = result.data.merchantOrderId;
+                    const amount = result.data.amount / 100;
+
+                    if (paymentState === 'COMPLETED') {
+                        titleEl.textContent = 'Payment Successful';
+                        messageEl.textContent = `Thank you! Your payment of ₹${amount.toFixed(2)} for order ${transactionId} is complete.`;
+                        titleEl.style.color = '#4CAF50';
+                    } else {
+                        titleEl.textContent = 'Payment Failed';
+                        messageEl.textContent = `Your payment for order ${transactionId} failed with status: ${paymentState}. Please try again.`;
+                        titleEl.style.color = '#F44336';
+                    }
+                } else {
+                    throw new Error(result.details || 'Could not verify payment.');
+                }
+
+            } catch (error) {
+                console.error('Status check error:', error);
+                titleEl.textContent = 'Verification Error';
+                messageEl.textContent = 'We could not verify your payment at this time. Please contact support.';
+                titleEl.style.color = '#F44336';
+                loaderEl.style.display = 'none';
+                returnBtn.style.display = 'inline-block';
+            }
+        };
+    </script>
+</body>
+</html>

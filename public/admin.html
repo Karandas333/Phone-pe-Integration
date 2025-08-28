@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Aura</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">Aura - Admin</a>
+            <ul class="nav-links">
+                <li><a href="/">View Store</a></li>
+                <li><a href="#" id="logout-btn">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+    <main class="container">
+        <h1 class="admin-title">Admin Dashboard</h1>
+        <div class="admin-grid">
+            <div class="stat-card">
+                <h3>Total Users</h3>
+                <p id="total-users">...</p>
+            </div>
+            <div class="stat-card">
+                <h3>Total Orders</h3>
+                <p id="total-orders">...</p>
+            </div>
+            <div class="stat-card">
+                <h3>Total Revenue</h3>
+                <p id="total-revenue">...</p>
+            </div>
+        </div>
+        <div class="admin-table-container">
+            <h2>Recent Users</h2>
+            <table id="users-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- User data will be injected here -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+    <script src="admin.js"></script>
+</body>
+</html>
